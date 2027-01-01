@@ -1,3 +1,5 @@
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
 import { createMyVerseApiClient } from './apiClient.js';
@@ -53,7 +55,8 @@ export function createMcpHttpApp(config: McpHttpConfig): express.Express {
   return app;
 }
 
-const isMain = import.meta.url === `file://${process.argv[1]}`;
+const isMain =
+  Boolean(process.argv[1]) && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
 if (isMain) {
   const port = Number(process.env.MCP_PORT ?? process.env.PORT ?? 3001);
   const backendBaseUrl = process.env.MYVERSE_API_BASE_URL || 'http://127.0.0.1:3000';
